@@ -574,3 +574,9 @@ a.pbtn.p-youtube:hover{background:#000}
 .lite .play{position:absolute;inset:0;margin:auto;width:54px;height:54px;border-radius:50%;background:rgba(24,24,27,.8);color:#fff;display:flex;align-items:center;justify-content:center}
 .more-posts{margin-top:70px;padding:0;background:transparent}
 @media (max-width:640px){.post-watch.has-video{grid-template-columns:110px 1fr;gap:14px}}
+.tpick{display:flex;align-items:center;gap:10px}
+.tpick b{font-family:var(--serif);font-size:28px;font-weight:400}
+.tbox{position:relative;width:120px}
+.tbox input{padding-right:46px;font-size:20px;font-variant-numeric:tabular-nums;text-align:center}
+.tbox span{position:absolute;right:12px;top:50%;transform:translateY(-50%);font-size:13px;color:var(--gray);pointer-events:none}
+.field small.err{color:var(--accent);font-weight:600}

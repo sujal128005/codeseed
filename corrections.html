@@ -61,10 +61,14 @@
           <label for="cf-video">Which video? <span class="req">Required</span></label>
           <select id="cf-video" name="video" required><option value="">Loading videos…</option></select>
         </div>
-        <div class="field">
-          <label for="cf-time">Time in the video <span class="req">Required</span></label>
-          <input id="cf-time" name="time" type="text" inputmode="numeric" placeholder="e.g. 2:35" autocomplete="off" required>
-          <small>Minutes:seconds where the mistake appears.</small>
+        <div class="field" id="cf-time-field">
+          <label for="cf-min">Time in the video <span class="req">Required</span></label>
+          <div class="tpick">
+            <div class="tbox"><input id="cf-min" name="min" type="text" inputmode="numeric" maxlength="3" placeholder="0" autocomplete="off" aria-label="Minutes"><span>min</span></div>
+            <b aria-hidden="true">:</b>
+            <div class="tbox"><input id="cf-sec" name="sec" type="text" inputmode="numeric" maxlength="2" placeholder="00" autocomplete="off" aria-label="Seconds"><span>sec</span></div>
+          </div>
+          <small id="cf-time-hint">Where the mistake appears. Example: 2 min 35 sec.</small>
         </div>
         <div class="field">
           <label for="cf-wrong">What is incorrect? <span class="req">Required</span></label>

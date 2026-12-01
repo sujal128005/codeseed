@@ -205,20 +205,38 @@
       el('option', { value: 'other', text: 'Other / not in this list' }));
     const pre = new URLSearchParams(location.search).get('v'); if (pre && all.some(v => v.id === pre)) sel.value = pre;
     const say = (t, kind) => { msg.textContent = t; msg.className = 'cform-msg ' + (kind || ''); };
-    const timeOk = t => /^\d{1,3}:[0-5]\d(:[0-5]\d)?$/.test(t.trim());
+    // time: two digit-only boxes (minutes : seconds), checked against the type of video
+    const mIn = $('#cf-min'), sIn = $('#cf-sec'), hint = $('#cf-time-hint'), HINT = hint.textContent;
+    const digits = inp => inp.addEventListener('input', () => { inp.value = inp.value.replace(/\D/g, ''); });
+    digits(mIn); digits(sIn);
+    mIn.addEventListener('keydown', e => { if (e.key === ':' || e.key === '.') { e.preventDefault(); sIn.focus(); } });
+    sIn.addEventListener('blur', () => { if (sIn.value.length === 1) sIn.value = '0' + sIn.value; });
+    function checkTime(videoId) {
+      const m = mIn.value.trim(), s = sIn.value.trim();
+      if (m === '' && s === '') return 'Please add the time in the video, e.g. 2 min 35 sec.';
+      if (!/^\d{1,3}$/.test(m || '0') || !/^\d{1,2}$/.test(s || '0')) return 'Use numbers only for minutes and seconds.';
+      if (+(s || 0) > 59) return 'Seconds must be between 0 and 59.';
+      const v = all.find(x => x.id === videoId), total = +(m || 0) * 60 + +(s || 0);
+      if (v && v.kind === 'short' && total > 180) return 'Shorts are at most 3 minutes long. Please check the time.';
+      if (total > 6 * 3600) return 'That time looks too long. Please check it.';
+      return '';
+    }
+    const timeStr = () => `${+(mIn.value || 0)}:${String(+(sIn.value || 0)).padStart(2, '0')}`;
+    [mIn, sIn].forEach(i => i.addEventListener('input', () => { $('#cf-time-field').classList.remove('bad'); hint.textContent = HINT; hint.classList.remove('err'); }));
     form.addEventListener('submit', async e => {
       e.preventDefault();
       const d = Object.fromEntries(new FormData(form));
       form.querySelectorAll('.bad').forEach(n => n.classList.remove('bad'));
-      const bad = [];
+      const bad = [], tErr = checkTime(d.video);
       if (!d.video) bad.push('cf-video');
-      if (!timeOk(d.time || '')) bad.push('cf-time');
+      if (tErr) { bad.push('cf-min'); hint.textContent = tErr; hint.classList.add('err'); }
       if (!(d.incorrect || '').trim()) bad.push('cf-wrong');
-      if (bad.length) { bad.forEach(id => $('#' + id).closest('.field').classList.add('bad')); $('#' + bad[0]).focus(); say(bad.includes('cf-time') && d.time ? 'Please write the time like 2:35.' : 'Please fill in the required fields.', 'err'); return; }
+      if (bad.length) { bad.forEach(id => $('#' + id).closest('.field').classList.add('bad')); $('#' + bad[0]).focus(); say(tErr && bad.length === 1 ? tErr : 'Please fill in the required fields.', 'err'); return; }
       if (d.botcheck) return;
+      d.time = timeStr();
       const v = all.find(x => x.id === d.video), title = v ? v.title : 'Other / not in the list';
       const url = v ? (v.kind === 'short' ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}&t=${secs(d.time)}s`) : '';
-      const report = `Correction report\nVideo: ${title}\n${url ? url + '\n' : ''}Time: ${d.time}\nWhat is incorrect: ${d.incorrect}\nCorrect info / source: ${d.correct || '(not given)'}`;
+      const report = ['Correction report', `Video: ${title}`, url, `Time: ${d.time}`, `What is incorrect: ${d.incorrect}`, `Correct info / source: ${d.correct || '(not given)'}`].filter(Boolean).join('\n');
       const btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
       if (C.correctionsFormKey) {
         say('Sending…');
