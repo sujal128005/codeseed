@@ -12,6 +12,9 @@
 window.TATHVI_POSTS = [
   {
     "slug": "delimitation-bill",
+    "seoTitle": "Delimitation Bill 2026 Explained: Why South India Is Worried",
+    "description": "What is delimitation in India? Why Lok Sabha seats were frozen in 1976, what the 2026 Bill proposes (850 seats) and why southern states are worried.",
+    "keywords": "delimitation, delimitation in India, delimitation bill 2026, 132nd amendment bill, Lok Sabha seats, 850 seats, north vs south India, south India representation, seat freeze 1976",
     "no": 1,
     "title": "Delimitation in India - Why Is It Becoming Such a Big Debate?",
     "dek": "What delimitation actually means, why Lok Sabha seats have been frozen since 1976, and why southern states are worried about the 2026 proposal.",

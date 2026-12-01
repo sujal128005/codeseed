@@ -9,7 +9,11 @@
 <meta property="og:title" content="Corrections · Tathvi">
 <meta property="og:description" content="Tathvi corrections: every factual mistake in our videos, with the timestamp, the correct fact and the source.">
 <meta property="og:type" content="website">
-<meta property="og:image" content="assets/og-image.jpg">
+<meta property="og:image" content="https://tathvi.nexara9.me/assets/og-image.jpg">
+<link rel="canonical" href="https://tathvi.nexara9.me/corrections.html">
+<meta property="og:url" content="https://tathvi.nexara9.me/corrections.html">
+<meta property="og:site_name" content="Tathvi">
+<meta name="robots" content="index, follow, max-image-preview:large">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
@@ -38,12 +42,48 @@
 <section class="phead dark">
   <div class="wrap">
     <div><div class="eyebrow">Corrections</div><h1>When we get it <span class="grad">wrong</span>.</h1><p>Facts matter more than pride. If a video gets something wrong, it’s listed here with the timestamp, the correct fact and the source.</p></div>
-    <a class="btn btn-white" data-link="instagram" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>Report a mistake</a>
+    <a class="btn btn-white" href="#report"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 9v4"/><path d="M12 17h.01"/><path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0z"/></svg>Report a mistake</a>
   </div>
 </section>
 <section>
   <div class="wrap"><div id="corrections-body"></div></div>
-</section><section class="closing dark">
+</section>
+<section class="report" id="report">
+  <div class="wrap">
+    <div class="np-h"><h2>Report a mistake</h2><span class="np-note">Takes 30 seconds</span></div>
+    <div class="report-grid">
+      <div class="report-intro">
+        <p>Found something wrong in a video or a Short? Tell us where it is and what is incorrect. Every report is checked, and confirmed mistakes are listed above with the timestamp, the fix and the source.</p>
+        <ol class="report-steps"><li>Pick the video</li><li>Add the time in the video</li><li>Tell us what is wrong</li></ol>
+      </div>
+      <form class="cform" id="corr-form" novalidate>
+        <div class="field">
+          <label for="cf-video">Which video? <span class="req">Required</span></label>
+          <select id="cf-video" name="video" required><option value="">Loading videos…</option></select>
+        </div>
+        <div class="field">
+          <label for="cf-time">Time in the video <span class="req">Required</span></label>
+          <input id="cf-time" name="time" type="text" inputmode="numeric" placeholder="e.g. 2:35" autocomplete="off" required>
+          <small>Minutes:seconds where the mistake appears.</small>
+        </div>
+        <div class="field">
+          <label for="cf-wrong">What is incorrect? <span class="req">Required</span></label>
+          <textarea id="cf-wrong" name="incorrect" rows="4" placeholder="What was said or shown, and why it is wrong" required></textarea>
+        </div>
+        <div class="field">
+          <label for="cf-right">Correct information or source <span class="opt">Optional</span></label>
+          <textarea id="cf-right" name="correct" rows="3" placeholder="The correct fact, and a link to the source if you have one"></textarea>
+        </div>
+        <input type="checkbox" name="botcheck" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <div class="cform-foot">
+          <button class="btn btn-ink" type="submit">Submit report</button>
+          <p class="cform-msg" id="cf-msg" role="status" aria-live="polite"></p>
+        </div>
+      </form>
+    </div>
+  </div>
+</section>
+<section class="closing dark">
   <div class="wrap">
     <svg width="92" height="92" viewBox="12 25 216 216" class="mark" aria-hidden="true"><polygon points="18,50 222,50 216,80 24,80" fill="#EA4A2A"/><polygon points="150,80 182,80 182,206 150,216" fill="currentColor"/><path d="M150 122 H100 C64 122 58 150 64 170 C72 196 100 204 126 196" fill="none" stroke="currentColor" stroke-width="28"/></svg>
     <h2>Question the <span class="grad">headline</span>.</h2>

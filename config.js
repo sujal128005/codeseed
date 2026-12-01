@@ -6,6 +6,7 @@ window.TATHVI = {
   // Find it: YouTube Studio → Customization → Basic info → Channel URL.
   channelId: "UCW0oTdAoQXlP4_OLj3aYUMQ",
 
+  siteUrl: "https://tathvi.nexara9.me",   // your website address (used for Google / sharing links)
   handle: "tathvi",      // YouTube handle, without @
   instagram: "tathvi_",   // Instagram username, without @
   facebook: "https://www.facebook.com/tathvi.fb",   // Facebook page link (leave "" to hide the Facebook buttons)
@@ -17,6 +18,10 @@ window.TATHVI = {
   // OPTIONAL: only if you do NOT host on GitHub Pages (e.g. Netlify/Vercel without the auto-update job).
   // A YouTube Data API key restricted to your domain lets the browser load videos directly.
   youtubeApiKey: "",
+
+  // Correction reports: free Web3Forms access key (web3forms.com: enter your email, the key arrives by mail).
+  // Reports from the form on the Corrections page are emailed to you. Leave "" to fall back to Instagram.
+  correctionsFormKey: "",
 
   // Leave false. Set true (or open the site with #demo) to preview the layout with sample content.
   demo: false

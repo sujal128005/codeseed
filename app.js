@@ -36,7 +36,7 @@
     // best available YouTube thumbnail, with graceful fallbacks
     const id = v.id, local = !/^https?:/.test(v.thumb || '');
     const tries = local ? [v.thumb] : kind === 'short'
-      ? [`https://i.ytimg.com/vi/${id}/oardefault.jpg`, `https://i.ytimg.com/vi/${id}/hq720.jpg`, v.thumb]
+      ? [`https://i.ytimg.com/vi/${id}/oar2.jpg`, `https://i.ytimg.com/vi/${id}/oardefault.jpg`, `https://i.ytimg.com/vi/${id}/hq720.jpg`, v.thumb]
       : [`https://i.ytimg.com/vi/${id}/maxresdefault.jpg`, `https://i.ytimg.com/vi/${id}/hq720.jpg`, v.thumb];
     const img = el('img', { src: tries[0], alt: '', loading: 'lazy', decoding: 'async' });
     let i = 0;
@@ -194,9 +194,54 @@
     });
   }
 
+  // ---------- correction report form (Corrections page)
+  function renderCorrForm(F) {
+    const form = $('#corr-form'); if (!form) return;
+    const sel = $('#cf-video'), msg = $('#cf-msg');
+    const all = [...(F.videos || []).map(v => ({ ...v, kind: 'video' })), ...(F.shorts || []).map(v => ({ ...v, kind: 'short' }))]
+      .sort((a, b) => String(b.published).localeCompare(String(a.published)));
+    sel.replaceChildren(el('option', { value: '', text: all.length ? 'Choose a video (latest first)' : 'Choose a video' }),
+      ...all.map(v => el('option', { value: v.id, text: `${v.title}${v.kind === 'short' ? ' · Short' : ''} · ${fmtDate(v.published)}` })),
+      el('option', { value: 'other', text: 'Other / not in this list' }));
+    const pre = new URLSearchParams(location.search).get('v'); if (pre && all.some(v => v.id === pre)) sel.value = pre;
+    const say = (t, kind) => { msg.textContent = t; msg.className = 'cform-msg ' + (kind || ''); };
+    const timeOk = t => /^\d{1,3}:[0-5]\d(:[0-5]\d)?$/.test(t.trim());
+    form.addEventListener('submit', async e => {
+      e.preventDefault();
+      const d = Object.fromEntries(new FormData(form));
+      form.querySelectorAll('.bad').forEach(n => n.classList.remove('bad'));
+      const bad = [];
+      if (!d.video) bad.push('cf-video');
+      if (!timeOk(d.time || '')) bad.push('cf-time');
+      if (!(d.incorrect || '').trim()) bad.push('cf-wrong');
+      if (bad.length) { bad.forEach(id => $('#' + id).closest('.field').classList.add('bad')); $('#' + bad[0]).focus(); say(bad.includes('cf-time') && d.time ? 'Please write the time like 2:35.' : 'Please fill in the required fields.', 'err'); return; }
+      if (d.botcheck) return;
+      const v = all.find(x => x.id === d.video), title = v ? v.title : 'Other / not in the list';
+      const url = v ? (v.kind === 'short' ? `https://www.youtube.com/shorts/${v.id}` : `https://www.youtube.com/watch?v=${v.id}&t=${secs(d.time)}s`) : '';
+      const report = `Correction report\nVideo: ${title}\n${url ? url + '\n' : ''}Time: ${d.time}\nWhat is incorrect: ${d.incorrect}\nCorrect info / source: ${d.correct || '(not given)'}`;
+      const btn = form.querySelector('button[type="submit"]'); btn.disabled = true;
+      if (C.correctionsFormKey) {
+        say('Sending…');
+        try {
+          const r = await fetch('https://api.web3forms.com/submit', { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' },
+            body: JSON.stringify({ access_key: C.correctionsFormKey, subject: `Correction report: ${title}`, from_name: 'Tathvi website', video: title, video_link: url, time: d.time, incorrect: d.incorrect, correct: d.correct || '(not given)' }) });
+          const j = await r.json().catch(() => ({}));
+          if (!r.ok || j.success === false) throw new Error(j.message || 'failed');
+          form.replaceChildren(el('div', { class: 'cform-done' }, [el('h3', { text: 'Thank you. Report received.' }),
+            el('p', { text: 'We will check it against the sources. If it is a mistake, it will be listed on this page with the fix.' })]));
+          return;
+        } catch (err) { say('Could not send right now. Please try again in a minute.', 'err'); btn.disabled = false; return; }
+      }
+      // not connected yet: copy the report and open Instagram
+      try { await navigator.clipboard.writeText(report); } catch (err) { /* ignore */ }
+      say('Report copied. Paste it in a message to us on Instagram (opening now).', 'ok');
+      window.open(IG, '_blank', 'noopener'); btn.disabled = false;
+    });
+  }
+
   // ---------- blog (data in posts.js)
   const POSTS = () => (window.TATHVI_POSTS || []).filter(p => p && p.slug && p.title).sort((a, b) => String(b.date).localeCompare(String(a.date)));
-  const postUrl = p => `post.html?p=${encodeURIComponent(p.slug)}`;
+  const postUrl = p => `blog/${encodeURIComponent(p.slug)}/`;
   const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
   const inline = s => escH(s)
     .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
@@ -254,7 +299,7 @@
       count.textContent = `${list.length} post${list.length === 1 ? '' : 's'}${cur ? ' in ' + cur : ''}`;
       bar.replaceChildren(...['', ...topics].map(t => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(t === cur), text: t || 'All topics' })));
       bar.querySelectorAll('.chip').forEach((b, i) => b.addEventListener('click', () => { cur = i ? topics[i - 1] : ''; history.replaceState(null, '', cur ? '#topic=' + encodeURIComponent(cur) : location.pathname); draw(); }));
-      box.replaceChildren(el('div', { class: 'plist' }, list.map((p, i) => postCard(p, i === 0 && !cur))));
+      box.replaceChildren(el('div', { class: 'plist' }, list.map(p => postCard(p, false))));
     }
     draw();
   }
@@ -262,10 +307,12 @@
     const box = $('#blog-home-body'); if (!box) return;
     const all = POSTS();
     if (!all.length) { box.closest('section').classList.add('hidden'); return; }
-    box.append(el('div', { class: 'plist home-plist' }, all.slice(0, 3).map((p, i) => postCard(p, i === 0))));
+    box.replaceChildren(el('div', { class: 'plist' }, all.slice(0, 3).map(p => postCard(p, false))));
   }
   function renderPost() {
-    const box = $('#post-body'); if (!box) return;
+    const box = $('#post-body'); if (!box || box.hasAttribute('data-static')) return;
+    const want = new URLSearchParams(location.search).get('p');
+    if (want && POSTS().some(p => p.slug === want)) { location.replace(`blog/${encodeURIComponent(want)}/`); return; }
     const all = POSTS(), slug = new URLSearchParams(location.search).get('p'), i = all.findIndex(p => p.slug === slug), p = all[i];
     const wrap = box.querySelector('.post-wrap');
     if (!p) { wrap.replaceChildren(el('div', { class: 'post-missing' }, [el('h1', { text: 'Post not found.' }), el('p', {}, [el('a', { class: 'link-more', href: 'blog.html', text: '← All posts' })])])); return; }
@@ -343,7 +390,7 @@
     }
     F = F || {};
     if (!demo && !(F.instagram || []).length) F.instagram = await instagramClient();
-    renderVideos(F); renderShorts(F); renderInstagram(F); renderCorrections(); markCorrected(); renderBlog(); renderHomeBlog(); renderPost();
+    renderVideos(F); renderShorts(F); renderInstagram(F); renderCorrections(); markCorrected(); renderCorrForm(F); renderBlog(); renderHomeBlog(); renderPost();
     if (F.updated && !demo && $('#updated')) $('#updated').textContent = `Videos updated ${ago(F.updated)}`;
   })();
 })();

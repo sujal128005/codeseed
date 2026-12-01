@@ -71,3 +71,13 @@ Posts live in `posts.js` (newest first). Each post has a title, a short summary,
 links to the YouTube / Instagram / Facebook posts, sources, and the text in simple Markdown.
 The Blog page, the home page strip and each article page (`post.html?p=<slug>`) update automatically.
 A platform button shows "Coming soon" until its link is filled in.
+
+After editing posts.js, run `node scripts/build-blog.mjs`. It builds one real page per post at
+/blog/<slug>/ (what Google indexes), refreshes the lists on blog.html and the home page, and rewrites
+sitemap.xml and robots.txt. Share images live in assets/blog/<slug>.jpg (1200x630).
+
+## Correction reports
+
+The form on the Corrections page lists your latest videos and Shorts (newest first) from the auto-updated feed.
+To receive reports by email: get a free access key at https://web3forms.com (enter your email, the key is mailed
+to you) and paste it into `correctionsFormKey` in config.js. Until then the form copies the report and opens Instagram.
