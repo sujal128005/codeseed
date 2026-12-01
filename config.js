@@ -21,7 +21,7 @@ window.TATHVI = {
 
   // Correction reports: free Web3Forms access key (web3forms.com: enter your email, the key arrives by mail).
   // Reports from the form on the Corrections page are emailed to you. Leave "" to fall back to Instagram.
-  correctionsFormKey: "",
+  correctionsFormKey: "1cf7306d-bb0e-4f3a-b423-f7a9592d6758",
 
   // Leave false. Set true (or open the site with #demo) to preview the layout with sample content.
   demo: false
