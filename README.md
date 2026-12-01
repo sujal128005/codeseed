@@ -64,3 +64,10 @@ and never wipes the list when YouTube does not answer. For a 100% reliable feed,
 2. GitHub repo → Settings → Secrets and variables → Actions → New repository secret.
    Name: `YT_API_KEY`, value: the key.
 3. Actions tab → "Update YouTube & Instagram feed" → Run workflow.
+
+## Blog posts
+
+Posts live in `posts.js` (newest first). Each post has a title, a short summary, a topic, a date,
+links to the YouTube / Instagram / Facebook posts, sources, and the text in simple Markdown.
+The Blog page, the home page strip and each article page (`post.html?p=<slug>`) update automatically.
+A platform button shows "Coming soon" until its link is filled in.

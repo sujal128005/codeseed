@@ -194,6 +194,104 @@
     });
   }
 
+  // ---------- blog (data in posts.js)
+  const POSTS = () => (window.TATHVI_POSTS || []).filter(p => p && p.slug && p.title).sort((a, b) => String(b.date).localeCompare(String(a.date)));
+  const postUrl = p => `post.html?p=${encodeURIComponent(p.slug)}`;
+  const escH = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  const inline = s => escH(s)
+    .replace(/\[([^\]]+)\]\((https?:\/\/[^)\s]+)\)/g, '<a href="$2" target="_blank" rel="noopener">$1</a>')
+    .replace(/\*\*([^*]+)\*\*/g, '<strong>$1</strong>')
+    .replace(/\*([^*]+)\*/g, '<em>$1</em>');
+  function md(src) {
+    return String(src || '').trim().split(/\n\s*\n/).map(b => {
+      b = b.trim();
+      if (/^### /.test(b)) return `<h3>${inline(b.slice(4))}</h3>`;
+      if (/^## /.test(b)) { const t = b.slice(3); return `<h2 id="${t.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}">${inline(t)}</h2>`; }
+      if (/^---$/.test(b)) return '<hr>';
+      if (/^> /.test(b)) return `<blockquote>${inline(b.replace(/^> ?/gm, ''))}</blockquote>`;
+      if (/^- /.test(b)) return `<ul>${b.split(/\n(?=- )/).map(li => `<li>${inline(li.replace(/^- /, ''))}</li>`).join('')}</ul>`;
+      return `<p>${inline(b.replace(/\n/g, ' '))}</p>`;
+    }).join('\n');
+  }
+  const readMins = p => Math.max(1, Math.round(String(p.body || '').split(/\s+/).length / 200));
+  const postMeta = p => [fmtDate(p.date), `${readMins(p)} min read`].filter(Boolean).join(' · ');
+  const ICON = {
+    youtube: '<svg class="yt-ico" width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><rect x="1.5" y="4.5" width="21" height="15" rx="4.5"/><path d="M10 8.8v6.4l5.6-3.2z"/></svg>',
+    instagram: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.3" cy="6.7" r="1" fill="currentColor" stroke="none"/></svg>',
+    facebook: '<svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M14 8h3V4h-3c-2.8 0-4.5 1.8-4.5 4.6V11H7v4h2.5v8h4v-8h3l.5-4h-3.5V8.9c0-.6.3-.9 1-.9z"/></svg>',
+  };
+  const PLATFORMS = [['youtube', 'Watch on YouTube', 'YouTube'], ['instagram', 'View on Instagram', 'Instagram'], ['facebook', 'View on Facebook', 'Facebook']];
+  function platformButtons(p) {
+    const L = p.links || {};
+    return el('div', { class: 'plat' }, PLATFORMS.map(([k, label]) => L[k]
+      ? el('a', { class: `pbtn p-${k}`, href: L[k], target: '_blank', rel: 'noopener', html: `${ICON[k]}<span>${label}</span>` })
+      : el('span', { class: `pbtn p-${k} off`, title: 'Not posted yet', html: `${ICON[k]}<span>${label}</span><em>Coming soon</em>` })));
+  }
+  const dots = p => el('span', { class: 'pdots' }, PLATFORMS.filter(([k]) => (p.links || {})[k]).map(([k, , n]) => el('span', { class: `pdot p-${k}`, title: n, html: ICON[k] })));
+  function postCard(p, lead) {
+    const no = String(p.no || '').padStart(2, '0');
+    return el('article', { class: lead ? 'pcard lead' : 'pcard' }, [
+      el('a', { class: 'pcover', href: postUrl(p), 'aria-hidden': 'true', tabindex: '-1' }, [
+        el('span', { class: 'pno', text: no ? `No. ${no}` : '' }), el('span', { class: 'ptopic', text: p.topic || '' })]),
+      el('div', { class: 'pbody' }, [
+        el('div', { class: 'eyebrow', text: p.topic || 'Blog' }),
+        el(lead ? 'h2' : 'h3', {}, [el('a', { href: postUrl(p), text: p.title })]),
+        p.dek ? el('p', { class: 'pdek', text: p.dek }) : null,
+        el('div', { class: 'pfoot' }, [el('span', { class: 'meta', text: postMeta(p) }), dots(p), el('a', { class: 'link-more', href: postUrl(p), html: 'Read <span aria-hidden="true">→</span>' })]),
+      ]),
+    ]);
+  }
+  function renderBlog() {
+    const box = $('#blog-body'); if (!box) return;
+    const all = POSTS();
+    if (!all.length) { box.append(el('div', { class: 'empty' }, [el('div', { class: 'ico', html: ICON_VIDEO }), el('div', {}, [el('h3', { text: 'The first post is on its way.' }), el('p', { text: 'Every video gets a written version here.' })])])); return; }
+    const topics = [...new Set(all.map(p => p.topic).filter(Boolean))];
+    const bar = $('#topics'), count = $('#post-count');
+    let cur = decodeURIComponent((location.hash.match(/^#topic=(.+)$/) || [])[1] || '');
+    if (!topics.includes(cur)) cur = '';
+    function draw() {
+      const list = cur ? all.filter(p => p.topic === cur) : all;
+      count.textContent = `${list.length} post${list.length === 1 ? '' : 's'}${cur ? ' in ' + cur : ''}`;
+      bar.replaceChildren(...['', ...topics].map(t => el('button', { type: 'button', class: 'chip', 'aria-pressed': String(t === cur), text: t || 'All topics' })));
+      bar.querySelectorAll('.chip').forEach((b, i) => b.addEventListener('click', () => { cur = i ? topics[i - 1] : ''; history.replaceState(null, '', cur ? '#topic=' + encodeURIComponent(cur) : location.pathname); draw(); }));
+      box.replaceChildren(el('div', { class: 'plist' }, list.map((p, i) => postCard(p, i === 0 && !cur))));
+    }
+    draw();
+  }
+  function renderHomeBlog() {
+    const box = $('#blog-home-body'); if (!box) return;
+    const all = POSTS();
+    if (!all.length) { box.closest('section').classList.add('hidden'); return; }
+    box.append(el('div', { class: 'plist home-plist' }, all.slice(0, 3).map((p, i) => postCard(p, i === 0))));
+  }
+  function renderPost() {
+    const box = $('#post-body'); if (!box) return;
+    const all = POSTS(), slug = new URLSearchParams(location.search).get('p'), i = all.findIndex(p => p.slug === slug), p = all[i];
+    const wrap = box.querySelector('.post-wrap');
+    if (!p) { wrap.replaceChildren(el('div', { class: 'post-missing' }, [el('h1', { text: 'Post not found.' }), el('p', {}, [el('a', { class: 'link-more', href: 'blog.html', text: '← All posts' })])])); return; }
+    document.title = `${p.title} · Tathvi`;
+    const md_ = document.querySelector('meta[name="description"]'); if (md_ && p.dek) md_.content = p.dek;
+    const head = el('header', { class: 'post-head' }, [
+      el('a', { class: 'back', href: 'blog.html', html: '<span aria-hidden="true">←</span> All posts' }),
+      el('div', { class: 'eyebrow', text: [p.topic, p.no ? `No. ${String(p.no).padStart(2, '0')}` : ''].filter(Boolean).join(' · ') }),
+      el('h1', { text: p.title }),
+      p.dek ? el('p', { class: 'post-dek', text: p.dek }) : null,
+      el('div', { class: 'byline' }, [el('img', { src: 'assets/sujal-800.jpg', alt: '', width: 44, height: 44 }),
+        el('div', {}, [el('b', { text: 'Sujal Negi' }), el('span', { class: 'meta', text: postMeta(p) })])]),
+    ]);
+    const watch = el('aside', { class: 'post-watch' }, [el('div', { class: 'k', text: 'Watch this story' }), platformButtons(p)]);
+    const body = el('div', { class: 'post-text', html: md(p.body) });
+    const kids = [head, watch, body];
+    if ((p.sources || []).length) kids.push(el('aside', { class: 'post-src' }, [el('div', { class: 'k', text: 'Sources' }),
+      el('ol', {}, p.sources.map(s => el('li', {}, s.url ? [el('a', { href: s.url, target: '_blank', rel: 'noopener', text: s.label })] : [s.label])))]));
+    kids.push(el('div', { class: 'post-end' }, [el('div', { class: 'sig', text: '~ Sujal' }),
+      el('div', { class: 'post-watch end' }, [el('div', { class: 'k', text: 'Watch, follow, share' }), platformButtons(p)]),
+      el('p', { class: 'post-note', html: 'Spotted a mistake? It goes on our <a href="corrections.html">Corrections</a> page with the fix and the source.' })]));
+    const nav = [all[i + 1] && ['Older', all[i + 1]], all[i - 1] && ['Newer', all[i - 1]]].filter(Boolean);
+    if (nav.length) kids.push(el('nav', { class: 'post-nav', 'aria-label': 'More posts' }, nav.map(([k, q]) => el('a', { href: postUrl(q) }, [el('span', { class: 'k', text: k }), el('b', { text: q.title })]))));
+    wrap.replaceChildren(...kids);
+  }
+
   // ---------- mobile menu
   (function menu() {
     const btn = $('#menu-btn'), nav = $('.nav');
@@ -245,7 +343,7 @@
     }
     F = F || {};
     if (!demo && !(F.instagram || []).length) F.instagram = await instagramClient();
-    renderVideos(F); renderShorts(F); renderInstagram(F); renderCorrections(); markCorrected();
+    renderVideos(F); renderShorts(F); renderInstagram(F); renderCorrections(); markCorrected(); renderBlog(); renderHomeBlog(); renderPost();
     if (F.updated && !demo && $('#updated')) $('#updated').textContent = `Videos updated ${ago(F.updated)}`;
   })();
 })();
