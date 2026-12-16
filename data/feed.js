@@ -1,6 +1,6 @@
 /* Filled automatically by .github/workflows/update-feed.yml. Do not edit by hand. */
 window.TATHVI_FEED = {
- "updated": "2026-12-09T12:43:00.919Z",
+ "updated": "2026-12-16T17:55:51.221Z",
  "videos": [
   {
    "id": "XrPX1j2ag4c",
@@ -15,7 +15,7 @@ window.TATHVI_FEED = {
    "id": "-egl95kI5Ps",
    "title": "Will South India Lose Its Voice in Parliament? Delimitation Bill",
    "published": "2026-12-01T05:06:58+00:00",
-   "views": 47,
+   "views": 48,
    "thumb": "https://i.ytimg.com/vi/-egl95kI5Ps/hqdefault.jpg"
   }
  ],
